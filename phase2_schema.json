@@ -1,0 +1,67 @@
+{
+  "endpoints": {
+    "/users": {
+      "GET": {
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "active": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "active",
+                "email",
+                "id",
+                "name"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "/products": {
+      "GET": {
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "stock": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "price",
+                "stock",
+                "title"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
