@@ -1,51 +1,95 @@
-# Dynamic API Adapter
+# vclient — Auto-Generate API Clients
 
-**Problem:** AI agents & integrations break when APIs evolve or lack OpenAPI specs (legacy systems, internal APIs).
+Auto-discover OpenAPI endpoints and generate **type-safe client libraries in 6 languages** instantly.
 
-**Solution:** Auto-discover API schemas at runtime, adapt to changes, generate type-safe clients.
+## Features
 
-**Target Market:** SaaS integrators, AI workflows, enterprises calling 100s of legacy APIs (fintech, ERP, HR systems).
+✨ **Single Command:** 
+```bash
+vclient infer https://api.example.com
+```
 
-## MVP
+Generates:
+- 🐍 **Python** (httpx + Pydantic models)
+- 📘 **TypeScript** (Fetch API + Zod validation)
+- 🐹 **Go** (net/http)
+- 🦀 **Rust** (reqwest + serde)
+- ☕ **Java** (HttpClient)
+- 💎 **Ruby** (Faraday)
 
-CLI tool + Python library: given an API base URL, infer the schema (endpoints, parameters, response types) without docs.
+## How It Works
+
+1. **Discover** — Probe API endpoints and extract OpenAPI specs
+2. **Infer** — Analyze responses → infer complete JSON schemas
+3. **Cache** — Store schemas, detect drift on next run
+4. **Generate** — Produce idiomatic clients for all 6 languages
+
+## Installation
 
 ```bash
-api-adapter infer https://api.internal-erp.com --output schema.json
-# Generates: endpoints, parameter types, response schemas
-# Auto-generates: Python client, TypeScript types
+# via PyPI
+pip install vclient
+
+# via Homebrew (after setup)
+brew install yc-trails/vclient/vclient
 ```
 
-## Technical Approach
+## Quick Start
 
-- **Schema inference**: Call endpoints → analyze responses → infer JSON schema
-- **Smart sampling**: Low API call overhead (10-20 calls to infer full schema)
-- **Caching**: Store inferred schemas, detect drift on next run
-- **Code gen**: Generate type-safe clients (Python, TypeScript, Go)
-- **Real-time adaptation**: Fallback to dynamic typing if schema drifts
+```bash
+# Infer schema from live API
+vclient infer https://be.vyonica.com --max-endpoints 25 \
+  --gen-python --gen-typescript --gen-go --gen-rust --gen-java --gen-ruby
 
-## Success Metrics
+# Generates: schema.json + client.py + client.ts + client.go + client.rs + Client.java + client.rb
+```
 
-- **Schema accuracy > 95%** vs. hand-written OpenAPI
-- **Overhead < 1 min** to infer 50-endpoint API
-- **Adoption**: 3+ SaaS integrations using it
+## Generate from Existing Schema
 
-## Folder Structure
+```bash
+vclient codegen schema.json \
+  --python client.py \
+  --typescript client.ts \
+  --go client.go \
+  --rust client.rs \
+  --java Client.java \
+  --ruby client.rb
+```
+
+## Architecture
 
 ```
-dynamic-api-adapter/
-├── README.md
-├── PLAN.md
+vclient/
 ├── src/
-│   ├── inferrer.py          # Schema inference from API responses
-│   ├── sampler.py           # Smart endpoint discovery
-│   ├── codegen.py           # Generate clients
-│   └── cli.py               # Command-line tool
-├── generators/
-│   ├── python_client.py
-│   └── typescript_client.ts
-├── tests/
-│   ├── test_inferrer.py
-│   └── fixtures/            # Mock APIs for testing
-└── requirements.txt
+│   ├── cli.py           # Command-line interface
+│   ├── sampler.py       # Endpoint discovery + HTTP sampling
+│   ├── inferrer.py      # Schema inference from responses
+│   ├── codegen.py       # 6-language code generation
+│   └── cache.py         # SQLite schema caching + drift detection
+├── tests/               # 55+ unit tests
+├── test-clients/        # Generated examples (153 Vyonica endpoints)
+└── Formula/vclient.rb   # Homebrew formula
 ```
+
+## Testing
+
+All generators tested on real-world APIs:
+
+```bash
+# Run test suite
+pytest tests/ -v
+
+# Test with Vyonica API (153 endpoints)
+vclient infer https://be.vyonica.com --no-cache
+```
+
+## What's Next
+
+- [ ] Windows binary (Windows Subsystem for Linux compatible)
+- [ ] Kotlin support (JVM ecosystem)
+- [ ] GraphQL support
+- [ ] API documentation generation
+
+---
+
+**Made for:** AI agents, SaaS integrators, enterprises calling legacy APIs without OpenAPI specs.
